@@ -48,3 +48,9 @@
 
 ## 7. 流程（G7）
 生成 → 跑 `scripts/validate_lessons.py` → 浏览器抽查 → 对照《验收标准》逐条通过 → 才能提交推送。
+
+## 加拿大拼法（自动）
+
+- 所有英文内容（单词、例句、释义、拼读、提示）一律用加拿大拼法，例如 honour、colour、neighbour、centre、travelling、practised。
+- `scripts/build_batch.py` 生成前会用 `scripts/canadian.py` 自动把美国拼法改成加拿大拼法，并打印改了哪些词；课本印的是美国拼法也照样自动改。
+- 加拿大和美国写法相同的词不改（如 program、tire、check、-ize 结尾）。

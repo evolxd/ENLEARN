@@ -15,7 +15,22 @@ OUT = os.path.join(ROOT, 'audio')
 TMP = os.path.join(os.path.dirname(os.path.abspath(data_path)), 'tts_cache_' + os.path.splitext(os.path.basename(data_path))[0])
 os.makedirs(TMP, exist_ok=True)
 spec = importlib.util.spec_from_file_location('batch', data_path); D = importlib.util.module_from_spec(spec); spec.loader.exec_module(D)
-ROWS = sorted(D.ROWS, key=lambda r: r[0])
+sys.path.insert(0, HERE)
+from canadian import to_canadian, chunks_to_canadian
+
+
+def _canadian_row(r):
+    """Spell every English text field the Canadian way (the dictation follows Canadian spelling)."""
+    id_, en, zh, ex, exzh, d, chunks, ipa, sounds, tip, memory, pattern = r
+    ca = to_canadian(en)
+    out = (id_, ca, zh, to_canadian(ex), exzh, to_canadian(d), chunks_to_canadian(chunks, en, ca),
+           ipa, sounds, to_canadian(tip), to_canadian(memory), pattern)
+    if out != tuple(r):
+        print(f'Canadian spelling applied to {id_} {en} -> {ca}')
+    return out
+
+
+ROWS = sorted((_canadian_row(r) for r in D.ROWS), key=lambda r: r[0])
 EN, ZH, SR, F = 'en-US-AndrewNeural', 'zh-CN-XiaoxiaoNeural', 22050, 0.87
 TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo=%s" % F
 GS = 2.0 / F

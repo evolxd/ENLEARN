@@ -3,6 +3,8 @@
 usage: python validate_lessons.py [first_id] [last_id]   (default 200..)
 """
 import json, os, re, statistics, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from canadian import us_spellings
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 lo = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 hi = int(sys.argv[2]) if len(sys.argv) > 2 else 10**6
@@ -64,6 +66,9 @@ for e in new:
     if not d: bad('A6', f'{tag} no definition')
     if len(dt) > 15: bad('A6', f'{tag} definition has {len(dt)} words')
     if w.lower() in dt: bad('A6', f'{tag} definition contains the word')
+    # A10 Canadian spelling: no US spellings in any English text of the entry (a hint that names the US form on purpose is skipped)
+    us = us_spellings(' '.join(s for s in (str(e.get(f, '')) for f in ('en', 'ex', 'tip', 'memory')) if '美国' not in s) + ' ' + d + ' ' + e['chunks'].replace('·', ''))
+    if us: bad('A10', f'{tag} US spelling: {sorted(set(us))}')
 # A7-A9 audio
 rates = []
 for e in new:
